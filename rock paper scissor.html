@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Rock Paper Scissors</title>
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        background: radial-gradient(circle at top, #1d3557, #0b1020 60%, #050914);
+        font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+        color: #eef6ff;
+      }
+
+      .game {
+        width: min(92vw, 900px);
+        background: rgba(12, 18, 30, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 30px;
+        padding: 2rem;
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.35);
+        backdrop-filter: blur(8px);
+      }
+
+      .title {
+        text-align: center;
+        font-size: clamp(2rem, 4vw, 3rem);
+        margin-bottom: 1.5rem;
+        font-weight: 800;
+        letter-spacing: 1px;
+      }
+
+      .scoreboard {
+        display: flex;
+        justify-content: center;
+        gap: 2rem;
+        margin-bottom: 1.5rem;
+        flex-wrap: wrap;
+      }
+
+      .score-box {
+        min-width: 180px;
+        background: rgba(255, 255, 255, 0.04);
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 18px;
+        padding: 1rem 1.25rem;
+        text-align: center;
+      }
+
+      .score-box p {
+        font-size: 0.9rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        color: #bfdbfe;
+        margin-bottom: 0.5rem;
+      }
+
+      .score-box h2 {
+        font-size: 2.5rem;
+      }
+
+      .arena {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(220px, 1fr));
+        gap: 1.5rem;
+        margin-bottom: 1.5rem;
+      }
+
+      .panel {
+        background: rgba(15, 23, 42, 0.75);
+        border: 1px solid rgba(147, 197, 253, 0.2);
+        border-radius: 24px;
+        padding: 1.5rem 1rem;
+        text-align: center;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+      }
+
+      .panel:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 14px 30px rgba(59, 130, 246, 0.12);
+      }
+
+      .label {
+        font-size: 0.8rem;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: #93c5fd;
+        margin-bottom: 0.8rem;
+      }
+
+      .choice {
+        font-size: clamp(3rem, 7vw, 5rem);
+        display: inline-block;
+        min-height: 90px;
+        transition: transform 0.2s ease;
+      }
+
+      .choice.shake {
+        animation: shake 0.7s ease-in-out;
+      }
+
+      .status {
+        text-align: center;
+        margin: 1rem 0 1.5rem;
+        min-height: 3.2rem;
+      }
+
+      .status h3 {
+        font-size: clamp(1.2rem, 2vw, 1.8rem);
+      }
+
+      .options {
+        display: flex;
+        justify-content: center;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+
+      .option-btn {
+        background: linear-gradient(135deg, #1d4ed8, #2563eb);
+        color: #fff;
+        border: none;
+        border-radius: 14px;
+        padding: 1rem 1.5rem;
+        font-size: 1rem;
+        font-weight: 700;
+        width: 150px;
+        cursor: pointer;
+        transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        box-shadow: 0 10px 22px rgba(37, 99, 235, 0.35);
+      }
+
+      .option-btn:hover {
+        transform: translateY(-2px) scale(1.02);
+        filter: brightness(1.08);
+      }
+
+      .option-btn:active {
+        transform: translateY(0);
+      }
+
+      .option-btn span {
+        display: inline-block;
+        font-size: 1.5rem;
+        margin-right: 0.5rem;
+      }
+
+      .reset-btn {
+        margin-top: 1.25rem;
+        background: transparent;
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: #dbeafe;
+        border-radius: 12px;
+        padding: 0.75rem 1.25rem;
+        font-size: 0.95rem;
+        cursor: pointer;
+        transition: all 0.2s ease;
+      }
+
+      .reset-btn:hover {
+        background: rgba(255, 255, 255, 0.06);
+      }
+
+      @keyframes shake {
+        0%, 100% { transform: translateX(0) rotate(0deg); }
+        20% { transform: translateX(-12px) rotate(-10deg); }
+        40% { transform: translateX(12px) rotate(10deg); }
+        60% { transform: translateX(-10px) rotate(-8deg); }
+        80% { transform: translateX(10px) rotate(8deg); }
+      }
+
+      @media (max-width: 620px) {
+        .game {
+          padding: 1.2rem 1rem;
+        }
+
+        .arena {
+          grid-template-columns: 1fr;
+        }
+
+        .option-btn {
+          width: 120px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="game">
+      <h1 class="title">Rock Paper Scissors</h1>
+
+      <div class="scoreboard">
+        <div class="score-box">
+          <p>You</p>
+          <h2 id="playerScore">0</h2>
+        </div>
+        <div class="score-box">
+          <p>Computer</p>
+          <h2 id="computerScore">0</h2>
+        </div>
+      </div>
+
+      <div class="arena">
+        <div class="panel">
+          <div class="label">Your move</div>
+          <div id="playerChoice" class="choice">❔</div>
+        </div>
+
+        <div class="panel">
+          <div class="label">Computer</div>
+          <div id="computerChoice" class="choice">❔</div>
+        </div>
+      </div>
+
+      <div class="status">
+        <h3 id="resultText">Choose your move!</h3>
+      </div>
+
+      <div class="options">
+        <button class="option-btn" data-choice="rock"><span>✊</span>Rock</button>
+        <button class="option-btn" data-choice="paper"><span>✋</span>Paper</button>
+        <button class="option-btn" data-choice="scissors"><span>✌️</span>Scissors</button>
+      </div>
+
+      <div style="text-align: center;">
+        <button class="reset-btn" id="resetBtn">Reset score</button>
+      </div>
+    </div>
+
+    <script>
+      const choices = {
+        rock: { icon: '✊', label: 'Rock' },
+        paper: { icon: '✋', label: 'Paper' },
+        scissors: { icon: '✌️', label: 'Scissors' }
+      };
+
+      const playerScoreEl = document.getElementById('playerScore');
+      const computerScoreEl = document.getElementById('computerScore');
+      const playerChoiceEl = document.getElementById('playerChoice');
+      const computerChoiceEl = document.getElementById('computerChoice');
+      const resultTextEl = document.getElementById('resultText');
+      const buttons = document.querySelectorAll('.option-btn');
+      const resetBtn = document.getElementById('resetBtn');
+
+      let playerScore = 0;
+      let computerScore = 0;
+
+      function getComputerChoice() {
+        const keys = Object.keys(choices);
+        return keys[Math.floor(Math.random() * keys.length)];
+      }
+
+      function determineWinner(player, computer) {
+        if (player === computer) return 'draw';
+        if (
+          (player === 'rock' && computer === 'scissors') ||
+          (player === 'paper' && computer === 'rock') ||
+          (player === 'scissors' && computer === 'paper')
+        ) {
+          return 'player';
+        }
+        return 'computer';
+      }
+
+      function animateChoice(element) {
+        element.classList.remove('shake');
+        void element.offsetWidth;
+        element.classList.add('shake');
+      }
+
+      function playRound(playerChoice) {
+        const computerChoice = getComputerChoice();
+
+        animateChoice(playerChoiceEl);
+        animateChoice(computerChoiceEl);
+
+        playerChoiceEl.textContent = choices[playerChoice].icon;
+        computerChoiceEl.textContent = choices[computerChoice].icon;
+
+        const winner = determineWinner(playerChoice, computerChoice);
+
+        if (winner === 'draw') {
+          resultTextEl.textContent = `It's a draw! Both picked ${choices[playerChoice].label}.`;
+        } else if (winner === 'player') {
+          playerScore++;
+          playerScoreEl.textContent = playerScore;
+          resultTextEl.textContent = `You win! ${choices[playerChoice].label} beats ${choices[computerChoice].label}.`;
+        } else {
+          computerScore++;
+          computerScoreEl.textContent = computerScore;
+          resultTextEl.textContent = `Computer wins! ${choices[computerChoice].label} beats ${choices[playerChoice].label}.`;
+        }
+      }
+
+      buttons.forEach((button) => {
+        button.addEventListener('click', () => {
+          playRound(button.dataset.choice);
+        });
+      });
+
+      resetBtn.addEventListener('click', () => {
+        playerScore = 0;
+        computerScore = 0;
+        playerScoreEl.textContent = '0';
+        computerScoreEl.textContent = '0';
+        playerChoiceEl.textContent = '❔';
+        computerChoiceEl.textContent = '❔';
+        resultTextEl.textContent = 'Choose your move!';
+      });
+    </script>
+  </body>
+</html>
